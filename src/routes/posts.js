@@ -57,6 +57,44 @@ router.delete("/:id", authMiddleware, (req, res) => {
     res.json({ message: "Post deleted successfully" });
 });
 
+router.post("/:id/comments", authMiddleware, (req, res) => {
+    const db = req.app.locals.db;
+    const { id } = req.params;
+    const { text } = req.body ?? {};
+
+    if(!text || !text.trim()) {
+        return res.status(400).json({ error: "Comment text is required" });
+    }
+    
+    const post = db.prepare(`SELECT id FROM posts WHERE id = ?`).get(id);
+    if(!post) {
+        return res.status(404).json({ error: "Post not found" });
+    }
+
+    const info = db.prepare(
+        `INSERT INTO comments (post_id, user_id, text) VALUES (?, ?, ?)`
+    ).run(id, req.userId, text.trim());
+
+    const newComment = db.prepare(
+        `SELECT id, post_id, user_id, text, created_at FROM comments WHERE id = ?`
+    ).get(info.lastInsertRowid);
+
+    res.status(201).json({ comment: newComment });
+});
+
+router.get("/:id/comments", (req, res) => {
+    const db = req.app.locals.db;
+    const { id } = req.params;
+
+    const comments = db.prepare(
+        `SELECT comments.id, comments.text, comments.created_at, users.username, users.profile_pic_url
+        FROM comments JOIN users ON comments.user_id = users.id WHERE comments.post_id = ?
+        ORDER BY comments.created_at ASC`
+    ).all(id);
+
+    res.json({ comments });
+});
+
 export default router;
 
 // router.post("/post", authMiddleware, (req, res) => {
