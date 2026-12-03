@@ -40,3 +40,14 @@ CREATE TABLE IF NOT EXISTS likes (
     );
 
 CREATE INDEX IF NOT EXISTS idx_likes_user_id ON likes(post_id);
+
+CREATE TABLE IF NOT EXISTS follows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    follower_id NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    following_id NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (follower_id, following_id),
+    CHECK (follower_id <> following_id)
+    );
+
+CREATE INDEX IF NOT EXISTS idx_follows_following_id ON follows(following_id);

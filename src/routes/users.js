@@ -80,4 +80,102 @@ router.get("/:username/posts", (req, res) => {
     res.json({ posts });
 });
 
+router.post("/:username/follow", authMiddleware, (req, res) => {
+    const db = req.app.locals.db;
+    const username = req.params.username.toLowerCase();
+
+    const user = db.prepare(`SELECT id FROM users WHERE username = ?`).get(username);
+
+    if (!user) {
+        return res.status(404).json({ error: "User not found" });
+    }
+
+    if (user.id === req.userId) {
+        return res.status(400).json({ error: "You can't follow yourself" });
+    }
+
+    const existingFollow = db.prepare(
+        `SELECT id FROM follows WHERE follower_id = ? AND following_id = ?`
+    ).get(req.userId, user.id);
+
+    if (existingFollow) {
+        return res.status(409).json({ error: "You already follow this user" });
+    }
+
+    const info = db.prepare(
+        `INSERT INTO follows (follower_id, following_id) VALUES (?, ?)`
+    ).run(req.userId, user.id);
+
+    const newFollow = db.prepare(
+        `SELECT id, follower_id, following_id, created_at FROM follows WHERE id = ?`
+    ).get(info.lastInsertRowid);
+
+    res.status(201).json({ follow: newFollow });
+});
+
+router.get("/:username/followers", (req, res) => {
+    const db = req.app.locals.db;
+    const username = req.params.username.toLowerCase();
+
+    const user = db.prepare(
+        `SELECT id FROM users WHERE username = ?`
+    ).get(username);
+
+    if(!user) {
+        return res.status(404).json({ error: "User not found" });
+    }
+
+    const followerList = db.prepare(
+        `SELECT users.id, users.username, users.profile_pic_url
+        FROM follows JOIN users ON follows.follower_id = users.id
+        WHERE follows.following_id = ?`
+    ).all(user.id);
+
+    res.json({ followers: followerList });
+});
+
+router.get("/:username/following", (req, res) => {
+    const db = req.app.locals.db;
+    const username = req.params.username.toLowerCase();
+
+    const user = db.prepare(
+        `SELECT id FROM users WHERE username = ?`
+    ).get(username);
+
+    if(!user) {
+        return res.status(404).json({ error: "User not found" });
+    }
+
+    const followingList = db.prepare(
+        `SELECT users.id, users.username, users.profile_pic_url
+        FROM follows JOIN users ON follows.following_id = users.id
+        WHERE follows.follower_id = ?`
+    ).all(user.id);
+
+    res.json({ following: followingList });
+});
+
+router.delete("/:username/follow", authMiddleware, (req, res) => {
+    const db = req.app.locals.db;
+    const username = req.params.username.toLowerCase();
+
+    const user = db.prepare(`SELECT id FROM users WHERE username = ?`).get(username);
+
+    if(!user) {
+        return res.status(404).json({ error: "User not found" });
+    }
+
+    const unFollow = db.prepare(
+        `SELECT * FROM follows WHERE follower_id = ? AND following_id = ?`
+    ).get(req.userId, user.id);
+
+    if(!unFollow) {
+        return res.status(404).json({ error: "You don't follow this user" })
+    }
+
+    db.prepare(`DELETE FROM follows WHERE id = ?`).run(unFollow.id);
+
+    res.status(200).json({ message: "You have unfollowed this user" });
+});
+
 export default router;
