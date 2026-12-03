@@ -5,7 +5,8 @@ import { initializeDatabase } from './db/database.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import postRoutes from './routes/posts.js';
-import commentRoutes from "./routes/comments.js";
+import commentRoutes from './routes/comments.js';
+import feedRoutes from './routes/feed.js';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -16,6 +17,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/posts", postRoutes);
 app.use("/api/v1/comments", commentRoutes);
+app.use("/api/v1/feed", feedRoutes);
 
 app.get("/api/v1/health", (req, res) => {
     res.json({ status : "ok" })
