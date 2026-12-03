@@ -95,6 +95,49 @@ router.get("/:id/comments", (req, res) => {
     res.json({ comments });
 });
 
+router.post("/:id/likes", authMiddleware, (req, res) => {
+    const db = req.app.locals.db;
+    const { id } = req.params;
+    
+    const post = db.prepare(`SELECT id FROM posts WHERE id = ?`).get(id);
+    if(!post) {
+        return res.status(404).json({ error: "Post not found" });
+    }
+
+    const existingLike = db.prepare(
+        `SELECT id FROM likes WHERE post_id = ? AND user_id = ?`
+    ).get(id, req.userId);
+
+    if(existingLike) {
+        return res.status(409).json({ error: "You have already liked this post" });
+    }
+
+    const info = db.prepare(
+        `INSERT INTO likes (post_id, user_id) VALUES (?, ?)`
+    ).run(id, req.userId);
+
+    const newLike = db.prepare(
+        `SELECT id, post_id, user_id, created_at FROM likes WHERE id = ?`
+    ).get(info.lastInsertRowid);
+
+    res.status(201).json({ like: newLike });
+});
+
+router.delete("/:id/likes", authMiddleware, (req, res) => {
+    const db = req.app.locals.db;
+    const { id } = req.params;
+
+    const like = db.prepare(`SELECT * FROM likes WHERE id = ? AND user_id = ?`).get(id, req.userId);
+
+    if (!like) {
+        return res.status(404).json({ error: "You haven't liked this post" });
+    }
+
+    db.prepare(`DELETE FROM likes WHERE id = ?`).run(like.id);
+
+    res.json({ message: "Like removed successfully" });
+});
+
 export default router;
 
 // router.post("/post", authMiddleware, (req, res) => {
