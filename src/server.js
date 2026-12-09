@@ -7,6 +7,7 @@ import userRoutes from './routes/users.js';
 import postRoutes from './routes/posts.js';
 import commentRoutes from './routes/comments.js';
 import feedRoutes from './routes/feed.js';
+import messageRoutes from './routes/messages.js';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -18,6 +19,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/posts", postRoutes);
 app.use("/api/v1/comments", commentRoutes);
 app.use("/api/v1/feed", feedRoutes);
+app.use("/api/v1/messages", messageRoutes);
 
 app.get("/api/v1/health", (req, res) => {
     res.json({ status : "ok" })
