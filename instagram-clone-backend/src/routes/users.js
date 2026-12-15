@@ -3,7 +3,7 @@ import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
 
-router.post("/me", authMiddleware, (req, res) => {
+router.get("/me", authMiddleware, (req, res) => {
     const db = req.app.locals.db;
 
     const user = db.prepare(
