@@ -5,6 +5,7 @@ import Feed from './pages/Feed.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Navbar from './components/Navbar.jsx';
 import Profile from './pages/Profile.jsx';
+import CreatePost from './pages/CreatePost.jsx';
 
 function App() {
   return (
@@ -28,6 +29,14 @@ function App() {
                 <Profile />
               </ProtectedRoute>
             }        
+        />
+        <Route
+            path="/create"
+            element={
+              <ProtectedRoute>
+                <CreatePost />
+              </ProtectedRoute>
+            }
         />
       </Routes>
     </>
