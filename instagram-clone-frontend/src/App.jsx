@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Navbar from './components/Navbar.jsx';
 import Profile from './pages/Profile.jsx';
 import CreatePost from './pages/CreatePost.jsx';
+import PostDetail from './pages/PostDetail.jsx';
 
 function App() {
   return (
@@ -35,6 +36,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <CreatePost />
+              </ProtectedRoute>
+            }
+        />
+        <Route
+            path="/posts/:id"
+            element={
+              <ProtectedRoute>
+                <PostDetail />
               </ProtectedRoute>
             }
         />
