@@ -16,6 +16,7 @@ export default function Navbar() {
         <nav>
             <Link to="/home">Feed</Link>
             <Link to="/profile">Profile</Link>
+            <Link to="/create">New Post</Link>
             <button onClick={handleLogout}>Logout</button>
         </nav>
     );

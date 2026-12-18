@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import client from "../api/client.js";
+import PostCard from "../components/PostCard.jsx";
 
 export default function Feed() {
     const [posts, setPosts] = useState([]);
@@ -26,11 +27,7 @@ export default function Feed() {
                 <p>No posts available.</p>
             ) : (
                 posts.map((post) => (
-                    <div key={post.id}>
-                        <p><strong>{post.username}</strong></p>
-                        <img src={post.image_url} alt={post.caption || "post"} style={{ maxWidth: "300px" }} />
-                        <p>{post.caption}</p>
-                    </div>
+                    <PostCard key={post.id} post={post} />
                 ))
             )}
         </div>
