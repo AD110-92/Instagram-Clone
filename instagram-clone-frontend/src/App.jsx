@@ -7,6 +7,7 @@ import Navbar from './components/Navbar.jsx';
 import Profile from './pages/Profile.jsx';
 import CreatePost from './pages/CreatePost.jsx';
 import PostDetail from './pages/PostDetail.jsx';
+import UserProfile from './pages/UserProfile.jsx';
 
 function App() {
   return (
@@ -46,6 +47,14 @@ function App() {
                 <PostDetail />
               </ProtectedRoute>
             }
+        />
+        <Route
+          path="/u/:username"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          }
         />
       </Routes>
     </>
