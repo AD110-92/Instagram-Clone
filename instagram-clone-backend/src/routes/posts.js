@@ -22,7 +22,7 @@ router.post("/", authMiddleware, (req, res) => {
     res.status(201).json({ post: newPost });
 });
 
-router.get("/:id", (req, res) => {
+router.get("/:id", authMiddleware, (req, res) => {
     const db = req.app.locals.db;
     const { id } = req.params;
 
@@ -31,11 +31,25 @@ router.get("/:id", (req, res) => {
         FROM posts JOIN users ON posts.user_id = users.id WHERE posts.id = ?`
     ).get(id);
 
-    if(!post) {
+    if (!post) {
         return res.status(404).json({ error: "Post not found" });
     }
 
-    res.json({ post });
+    const likesCount = db.prepare(
+        `SELECT COUNT(*) AS count FROM likes WHERE post_id = ?`
+    ).get(id);
+
+    const likedByMe = db.prepare(
+        `SELECT id FROM likes WHERE post_id = ? AND user_id = ?`
+    ).get(id, req.userId);
+
+    res.json({
+        post: {
+            ...post,
+            likes_count: likesCount.count,
+            liked_by_me: !!likedByMe,
+        },
+    });
 });
 
 router.delete("/:id", authMiddleware, (req, res) => {
@@ -127,7 +141,7 @@ router.delete("/:id/likes", authMiddleware, (req, res) => {
     const db = req.app.locals.db;
     const { id } = req.params;
 
-    const like = db.prepare(`SELECT * FROM likes WHERE id = ? AND user_id = ?`).get(id, req.userId);
+    const like = db.prepare(`SELECT id FROM likes WHERE post_id = ? AND user_id = ?`).get(id, req.userId);
 
     if (!like) {
         return res.status(404).json({ error: "You haven't liked this post" });

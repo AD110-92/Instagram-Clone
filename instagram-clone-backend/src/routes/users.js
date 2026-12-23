@@ -46,19 +46,28 @@ router.patch("/me", authMiddleware, (req, res) => {
     res.json({ user: updatedUser });
 });
 
-router.get("/:username", (req, res) => {
+router.get("/:username", authMiddleware, (req, res) => {
     const db = req.app.locals.db;
-    const { username } = req.params;
+    const username = req.params.username.toLowerCase();
 
     const user = db.prepare(
         `SELECT id, username, full_name, bio, profile_pic_url, is_private, created_at FROM users WHERE username = ?`
-    ).get(username.toLowerCase());
+    ).get(username);
 
     if (!user) {
         return res.status(404).json({ error: "User not found" });
     }
 
-    res.json({ user });
+    const isFollowing = db.prepare(
+        `SELECT id FROM follows WHERE follower_id = ? AND following_id = ?`
+    ).get(req.userId, user.id);
+
+    res.json({
+        user: {
+            ...user,
+            is_following: !!isFollowing,
+        },
+    });
 });
 
 router.get("/:username/posts", (req, res) => {
