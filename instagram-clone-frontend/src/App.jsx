@@ -8,6 +8,8 @@ import Profile from './pages/Profile.jsx';
 import CreatePost from './pages/CreatePost.jsx';
 import PostDetail from './pages/PostDetail.jsx';
 import UserProfile from './pages/UserProfile.jsx';
+import Inbox from './pages/Inbox.jsx';
+import Conversation from './pages/Conversation.jsx';
 
 function App() {
   return (
@@ -53,6 +55,22 @@ function App() {
           element={
             <ProtectedRoute>
               <UserProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/messages"
+          element={
+            <ProtectedRoute>
+              <Inbox />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/messages/:username"
+          element={
+            <ProtectedRoute>
+              <Conversation />
             </ProtectedRoute>
           }
         />
