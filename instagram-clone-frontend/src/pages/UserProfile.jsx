@@ -37,14 +37,31 @@ export default function UserProfile() {
     if (!user) return <p>Loading...</p>;
 
     return (
-        <div>
-            <img src={user.profile_pic_url || "https://via.placeholder.com/100"} alt="profile" style={{ width: "100px", borderRadius: "50%" }} />
-            <h2>{user.username}</h2>
-            <p>{user.full_name}</p>
-            <p>{user.bio}</p>
-            <button onClick={handleFollowToggle}>
-                {user.is_following ? "Unfollow" : "Follow"}
-            </button>
+        <div className="max-w-[630px] mx-auto px-4 pt-10">
+            <div className="flex items-start gap-10">
+                <img
+                    src={user.profile_pic_url || "https://via.placeholder.com/150"}
+                    alt="profile"
+                    className="w-36 h-36 rounded-full object-cover flex-shrink-0 border border-[#DBDBDB]"
+                />
+                <div className="flex-1">
+                    <div className="flex items-center gap-4 mb-4">
+                        <h2 className="text-xl text-[#262626]">{user.username}</h2>
+                        <button
+                            onClick={handleFollowToggle}
+                            className={
+                                user.is_following
+                                    ? "text-sm font-semibold text-[#262626] bg-[#EFEFEF] rounded-md px-5 py-1.5 hover:bg-[#DBDBDB] transition-colors"
+                                    : "text-sm font-semibold text-white bg-[#0095F6] rounded-md px-5 py-1.5 hover:bg-[#1877F2] transition-colors"
+                            }
+                        >
+                            {user.is_following ? "Following" : "Follow"}
+                        </button>
+                    </div>
+                    <p className="font-semibold text-sm text-[#262626]">{user.full_name}</p>
+                    <p className="text-sm text-[#262626] whitespace-pre-line">{user.bio}</p>
+                </div>
+            </div>
         </div>
     );
 }

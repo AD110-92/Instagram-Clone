@@ -20,15 +20,12 @@ export default function Feed() {
     }, []);
 
     return (
-        <div>
-            <h1>Feed</h1>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
+        <div className="max-w-[470px] mx-auto px-4 pt-6">
+            {error && <p className="text-[#ED4956] text-sm">{error}</p>}
             {posts.length === 0 ? (
-                <p>No posts available.</p>
+                <p className="text-[#8E8E8E] text-sm text-center mt-10">No posts available.</p>
             ) : (
-                posts.map((post) => (
-                    <PostCard key={post.id} post={post} />
-                ))
+                posts.map((post) => <PostCard key={post.id} post={post} />)
             )}
         </div>
     );
